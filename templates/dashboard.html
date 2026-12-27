@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>DEEP CRYPTO TRACE</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030303;
+            --panel: #0a0a0a;
+            --neon: #00ff9d;
+            --dim: #005533;
+            --accent: #00ccff;
+            --warn: #ff0055;
+            --text: #aaffcc;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Layout */
+        header {
+            padding: 15px 30px;
+            border-bottom: 2px solid var(--dim);
+            background: rgba(0, 20, 10, 0.9);
+            display: flex;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--neon);
+        }
+
+        #main-container {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Left: Steps Timeline */
+        #timeline {
+            width: 250px;
+            border-right: 1px solid var(--dim);
+            background: var(--panel);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .step-item {
+            padding: 15px;
+            border: 1px solid #333;
+            color: #666;
+            font-size: 0.8rem;
+            transition: 0.3s;
+            opacity: 0.5;
+        }
+
+        .step-item.active {
+            border-color: var(--neon);
+            color: var(--neon);
+            opacity: 1;
+            box-shadow: 0 0 10px var(--dim);
+            background: rgba(0, 255, 157, 0.05);
+        }
+
+        .step-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        /* Center: Visualization Stage */
+        #stage {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-y: auto;
+            position: relative;
+            background: radial-gradient(circle at 50% 30%, #081008 0%, #000 70%);
+        }
+
+        /* Visual Elements */
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--accent);
+            width: 100%;
+            text-align: center;
+            padding-bottom: 10px;
+        }
+
+        /* 1. Key Exchange Visuals */
+        .key-row {
+            display: flex;
+            gap: 10px;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .byte-block {
+            width: 30px;
+            height: 35px;
+            border: 1px solid #444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            background: #111;
+            color: #888;
+        }
+
+        .byte-block.highlight {
+            border-color: var(--neon);
+            color: var(--neon);
+            background: var(--dim);
+            transform: scale(1.1);
+        }
+
+        /* 2. S-Box Matrix */
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 2px;
+            margin: 20px 0;
+            border: 1px solid var(--dim);
+            padding: 5px;
+            background: #000;
+        }
+
+        .cell {
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            color: #444;
+            background: #080808;
+        }
+
+        .cell.active {
+            background: var(--neon);
+            color: black;
+            box-shadow: 0 0 5px var(--neon);
+        }
+
+        .cell.permuted {
+            background: var(--accent);
+            color: black;
+        }
+
+        /* 3. Feistel Visuals */
+        .feistel-block {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+            margin-top: 20px;
+        }
+
+        .half-block {
+            border: 2px solid var(--neon);
+            padding: 15px;
+            width: 150px;
+            text-align: center;
+            background: rgba(0, 255, 157, 0.05);
+            position: relative;
+        }
+
+        .feistel-arrow {
+            font-size: 2rem;
+            color: var(--warn);
+            align-self: center;
+        }
+
+        /* 4. Output */
+        .final-output {
+            font-size: 1.5rem;
+            color: var(--warn);
+            word-break: break-all;
+            margin-top: 30px;
+            border: 1px solid var(--warn);
+            padding: 20px;
+            background: rgba(255, 0, 85, 0.1);
+            width: 80%;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Helper Classes */
+        .hidden {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #log-console {
+            position: absolute;
+            bottom: 0;
+            left: 250px;
+            right: 0;
+            height: 150px;
+            background: #050505;
+            border-top: 1px solid #333;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: #888;
+            overflow-y: auto;
+            z-index: 20;
+        }
+
+        .log-line {
+            margin-bottom: 2px;
+        }
+
+        .log-line span {
+            color: var(--neon);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">ADVANCED CRYPTO VISUALIZER</div>
+        <div style="font-size: 0.8rem; color: #888;">STATUS: <span style="color:var(--neon)">LISTENING</span></div>
+    </header>
+
+    <div id="main-container">
+        <div id="timeline">
+            <div class="step-item" id="step-1">
+                <div class="step-title">1. Key Exchange</div>
+                <div>XOR Handshake & Session Key Derivation</div>
+            </div>
+            <div class="step-item" id="step-2">
+                <div class="step-title">2. KSA Initialization</div>
+                <div>S-Box Generation & Permutation</div>
+            </div>
+            <div class="step-item" id="step-3">
+                <div class="step-title">3. Feistel Network</div>
+                <div>Splitting, Rounds, MixColumns, Permutation</div>
+            </div>
+            <div class="step-item" id="step-4">
+                <div class="step-title">4. Final Output</div>
+                <div>Stream Cipher & Transmission</div>
+            </div>
+        </div>
+
+        <div id="stage">
+            <div style="margin-top: 200px; color: #444;">WAITING FOR DATA PACKET...</div>
+        </div>
+
+        <div id="log-console"></div>
+    </div>
+
+    <script>
+        const socket = new WebSocket('ws://' + window.location.hostname + ':8765');
+        const stage = document.getElementById('stage');
+
+        // Config needed for visual simulation
+        let masterKey = "";
+        let salt = "";
+
+        async function loadConfig() {
+            const res = await fetch('/api/get_public_config');
+            const cfg = await res.json();
+            masterKey = cfg.master_key;
+            salt = cfg.salt;
+        }
+        loadConfig();
+
+        socket.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.type === 'visual_update') {
+                runVisualization(data);
+            }
+        };
+
+        function log(msg) {
+            const c = document.getElementById('log-console');
+            const l = document.createElement('div');
+            l.className = 'log-line';
+            l.innerHTML = `<span>></span> ${msg}`;
+            c.prepend(l);
+        }
+
+        function clearStage() {
+            stage.innerHTML = '';
+            document.querySelectorAll('.step-item').forEach(el => el.classList.remove('active'));
+        }
+
+        async function runVisualization(data) {
+            clearStage();
+            const sKey = data.sKey || "UnknownKey"; // Received from chat client
+            const encryptionOn = data.encrypted;
+            // --- PHASE 1: KEY EXCHANGE (XOR) ---
+            if (encryptionOn) {
+                activateStep(1);
+                renderTitle("PHASE 1: SECURE HANDSHAKE (XOR ALGORITHM)");
+
+                log(`Initiating Handshake sequence...`);
+                log(`Master Key: ${masterKey.substring(0, 8)}...`);
+                log(`Session Key (Generated): ${sKey}`);
+
+                const container1 = document.createElement('div');
+                container1.className = 'fade-in';
+                container1.style.display = 'flex';
+                container1.style.flexDirection = 'column';
+                container1.style.gap = '10px';
+
+                // Render XOR Visual
+                container1.innerHTML = `
+            <div style="margin-bottom:5px; color:#888;">MASTER KEY (BYTES)</div>
+            <div id="row-master" class="key-row"></div>
+            <div style="margin:10px 0; text-align:center; color:var(--accent);">⊕ XOR OPERATION ⊕</div>
+            <div style="margin-bottom:5px; color:#888;">SESSION KEY (BYTES)</div>
+            <div id="row-session" class="key-row"></div>
+            <div style="margin:10px 0; text-align:center; color:var(--warn);">⬇ RESULT (ENCRYPTED KEY) ⬇</div>
+            <div id="row-result" class="key-row"></div>
+        `;
+                stage.appendChild(container1);
+
+                // Fill bytes animation
+                await simulateXORBytes(masterKey, sKey);
+
+                await wait(1500);
+
+                // --- PHASE 2: KSA (S-BOX) ---
+                clearStage();
+                activateStep(2);
+                renderTitle("PHASE 2: KSA INITIALIZATION (S-BOX MIXING)");
+                log(`Initializing 16x16 S-Box Matrix...`);
+
+                const grid = document.createElement('div');
+                grid.className = 'matrix-grid fade-in';
+                for (let i = 0; i < 256; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.innerText = i.toString(16).padStart(2, '0').toUpperCase();
+                    cell.id = `cell-${i}`;
+                    grid.appendChild(cell);
+                }
+                stage.appendChild(grid);
+
+                log(`Permuting S-Box based on Session Key...`);
+                // Simulate KSA visual animation (Fast random swaps)
+                for (let k = 0; k < 20; k++) {
+                    let i = Math.floor(Math.random() * 256);
+                    let j = Math.floor(Math.random() * 256);
+                    swapCells(i, j);
+                    await wait(30);
+                }
+                log(`S-Box State Initialized.`);
+                await wait(1000);
+
+                // --- PHASE 3: FEISTEL NETWORK ---
+                clearStage();
+                activateStep(3);
+                renderTitle("PHASE 3: ADVANCED FEISTEL RC4 (ENCRYPTION)");
+
+                const plainBytes = new TextEncoder().encode(data.plain);
+                // Show only first block for visual simplicity
+                const block = plainBytes.slice(0, 8);
+                const L = block.slice(0, 4);
+                const R = block.slice(4, 8); // Should pad but for visual ok
+
+                log(`Input Text: "${data.plain}"`);
+                log(`Splitting Block 0 into L and R...`);
+
+                const feistelContainer = document.createElement('div');
+                feistelContainer.className = 'fade-in';
+                feistelContainer.style.width = '100%';
+                feistelContainer.style.display = 'flex';
+                feistelContainer.style.flexDirection = 'column';
+                feistelContainer.style.alignItems = 'center';
+
+                feistelContainer.innerHTML = `
+            <div class="feistel-block">
+                <div class="half-block">
+                    <div style="color:var(--accent); font-weight:bold;">L (LEFT)</div>
+                    <div style="font-size:1.5rem; margin-top:10px;" id="val-L">${bytesToHex(L)}</div>
+                </div>
+                <div class="half-block">
+                    <div style="color:var(--accent); font-weight:bold;">R (RIGHT)</div>
+                    <div style="font-size:1.5rem; margin-top:10px;" id="val-R">${bytesToHex(R)}</div>
+                </div>
+            </div>
+            
+            <div id="round-info" style="margin: 20px; color: var(--neon); border: 1px dashed var(--dim); padding: 10px; width: 300px; text-align: center;">
+                ROUND 1 PROCESSING...
+            </div>
+        `;
+                stage.appendChild(feistelContainer);
+
+                // Simulate Rounds visual
+                const roundInfo = document.getElementById('round-info');
+                const valR = document.getElementById('val-R');
+
+                for (let r = 1; r <= 3; r++) { // Show 3 rounds simulation
+                    roundInfo.innerText = `ROUND ${r}: F-FUNCTION (Sub -> Mix -> Perm)`;
+                    roundInfo.style.borderColor = "#fff";
+                    await wait(400);
+
+                    log(`[Round ${r}] Applying S-Box Substitution...`);
+                    valR.style.color = "var(--warn)";
+                    valR.innerText = generateRandomHex(4); // Sim change
+                    await wait(300);
+
+                    log(`[Round ${r}] Mixing Columns (GF Multiply)...`);
+                    valR.style.color = "var(--accent)";
+                    valR.innerText = generateRandomHex(4);
+                    await wait(300);
+
+                    log(`[Round ${r}] XORing L ⊕ f(R)...`);
+                    // Swap visual
+                    await wait(300);
+                }
+
+                log(`Feistel Rounds Completed.`);
+                await wait(1000);
+
+            }
+            // --- PHASE 4: OUTPUT ---
+            clearStage();
+            activateStep(4);
+            renderTitle("PHASE 4: FINAL TRANSMISSION");
+
+            const finalDiv = document.createElement('div');
+            finalDiv.className = 'final-output fade-in';
+
+            finalDiv.innerHTML = `
+            <div style="font-size:0.8rem; color:#888; margin-bottom:10px;">ENCRYPTED PAYLOAD (BASE64)</div>
+            ${data.cipher}
+        `;
+            stage.appendChild(finalDiv);
+
+            log(`Stream Cipher Layer Applied.`);
+            log(`Payload Encoded to Base64.`);
+            log(`SENT TO SERVER >>`);
+
+        }
+
+        // --- Helpers ---
+        function activateStep(n) {
+            document.querySelectorAll('.step-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(`step-${n}`).classList.add('active');
+        }
+
+        function renderTitle(text) {
+            const d = document.createElement('div');
+            d.className = 'section-title fade-in';
+            d.innerText = text;
+            stage.appendChild(d);
+        }
+
+        async function simulateXORBytes(mKey, sKey) {
+            const rowM = document.getElementById('row-master');
+            const rowS = document.getElementById('row-session');
+            const rowR = document.getElementById('row-result');
+
+            // Show first 8 bytes
+            for (let i = 0; i < 8; i++) {
+                const mVal = mKey.charCodeAt(i % mKey.length) || 0;
+                const sVal = sKey.charCodeAt(i % sKey.length) || 0;
+                const rVal = mVal ^ sVal; // Simplified logic for visual
+
+                addByte(rowM, mVal);
+                addByte(rowS, sVal);
+                addByte(rowR, rVal, true);
+
+                await wait(100);
+            }
+        }
+
+        function addByte(container, val, isRes = false) {
+            const b = document.createElement('div');
+            b.className = 'byte-block fade-in';
+            b.innerText = val.toString(16).padStart(2, '0').toUpperCase();
+            if (isRes) {
+                b.classList.add('highlight');
+                b.style.borderColor = 'var(--warn)';
+            }
+            container.appendChild(b);
+        }
+
+        function swapCells(i, j) {
+            const c1 = document.getElementById(`cell-${i}`);
+            const c2 = document.getElementById(`cell-${j}`);
+            if (c1 && c2) {
+                let tmp = c1.innerText;
+                c1.innerText = c2.innerText;
+                c2.innerText = tmp;
+                c1.classList.add('active');
+                c2.classList.add('active');
+                setTimeout(() => {
+                    c1.classList.remove('active');
+                    c2.classList.remove('active');
+                }, 100);
+            }
+        }
+
+        function generateRandomHex(bytes) {
+            let res = "";
+            for (let i = 0; i < bytes; i++) res += Math.floor(Math.random() * 255).toString(16).padStart(2, '0').toUpperCase() + " ";
+            return res;
+        }
+
+        function bytesToHex(arr) {
+            return Array.from(arr).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+        }
+
+        function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    </script>
+</body>
+
+</html>

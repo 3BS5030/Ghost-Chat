@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURE CHAT V2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #111;
+            --primary: #0f0;
+            --text: #eee;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Fira Code', monospace;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            margin: 0;
+        }
+
+        header {
+            padding: 15px;
+            background: #222;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 34px;
+            border: 1px solid #555;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+            background-color: black;
+        }
+
+        #chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .msg {
+            max-width: 80%;
+            padding: 10px;
+            border-radius: 5px;
+            background: #222;
+            word-wrap: break-word;
+        }
+
+        .msg.sent {
+            align-self: flex-end;
+            border-right: 3px solid var(--primary);
+            background: #1a2a1a;
+        }
+
+        .msg.received {
+            align-self: flex-start;
+            border-left: 3px solid #ccc;
+        }
+
+        .msg.unsecure {
+            border-color: red;
+            color: #f99;
+        }
+
+        .meta {
+            font-size: 0.7em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        #input-area {
+            padding: 20px;
+            background: #222;
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            background: #000;
+            border: 1px solid #444;
+            color: white;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: var(--primary);
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-contt: center;
+            align-items: center;
+            z-index: 999;
+            flex-direction: column;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="overlay">
+        <h3 style="color: var(--primary);">INITIALIZING...</h3>
+    </div>
+
+    <header>
+        <div>SECURE PROTOCOL</div>
+        <div class="toggle-container">
+            <a id="" target="_blank" href="/dashboard" style="
+                font-family: 'Fira Code', monospace;
+                background-color: var(--primary);
+                color: black;
+                padding: 6px 19px;
+                    border-radius: 0.8rem;
+                    text-decoration: none;
+                    font-weight: 500;
+                    float: inline-end;">Encryption Flow</a>
+            <span id="enc-status" style="color: var(--primary); font-size: 0.8em;">ENCRYPTED</span>
+            <label class="switch">
+                <input type="checkbox" id="enc-toggle" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+    </header>
+
+    <div id="chat-box"></div>
+
+    <div id="input-area">
+        <input type="text" id="msg-input" placeholder="Message..." disabled>
+        <button id="send-btn" disabled>SEND</button>
+    </div>
+    <script src="{{ url_for('static', filename='js/xor_crypto.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/feistel_enc.js') }}"></script>
+</body>
+
+</html>
