@@ -121,13 +121,6 @@ python main_app.py
   * Send a message from the Chat window.
   * **Watch the Dashboard:** You will see the visual breakdown of the encryption process (XOR -\> S-Box Mixing -\> Feistel Rounds -\> Output).
 
------
-
-## 📸 Screenshots
-
-*(Add screenshots here of the Chat Interface and the Dashboard)*
-
------
 
 ## ⚠️ Disclaimer
 
